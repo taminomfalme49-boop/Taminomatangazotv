@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📺 TV Tamino Matangazo</title>
+
+<style>
+body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0;padding:10px}
+#tvBox{max-width:430px;margin:auto;background:#111;border-radius:12px;padding:10px}
+video{width:100%;border-radius:10px;background:#000}
+button{margin:5px;padding:10px;width:95%;border:none;border-radius:8px;font-size:14px}
+.add{background:#1abc9c}
+.power{background:#e74c3c}
+.power.off{background:#555}
+.list{background:#2980b9}
+.share{background:#9b59b6}
+.yt{background:#ff0000}
+.meta{background:#f6851b}
+.binance{background:#f3ba2f;color:#000}
+.delete{background:#c0392b;font-size:12px;padding:5px}
+#playlist{background:#222;margin-top:8px;padding:8px;border-radius:8px;max-height:220px;overflow:auto;text-align:left;font-size:13px}
+.item{border-bottom:1px solid #333;padding:5px}
+.note{font-size:12px;color:#aaa;margin-top:6px}
+</style>
+</head>
+
+<body>
+
+<h3>📺 TV Tamino Matangazo</h3>
+
+<div id="tvBox">
+
+<video id="tv" controls autoplay muted playsinline></video>
+
+<div>
+🪙 Coin: <span id="coins">0</span><br>
+💵 Makadirio: Tsh <span id="cash">0</span><br>
+🎞️ Video: <span id="now">1</span>
+</div>
+
+<button class="add" onclick="addVideo()">➕ Ongeza Video (File)</button>
+<button class="add" onclick="addLink()">🔗 Ongeza Video Link</button>
+
+<button class="power" onclick="toggleTV()">⏻ Zima / Washa</button>
+<button class="list" onclick="toggleList()">📂 Orodha ya Video</button>
+
+<button class="share" onclick="shareTV()">📤 Share TV</button>
+<button class="yt" onclick="uploadYouTube()">📤 Upload YouTube</button>
+
+<button class="meta" onclick="openMetaMask()">🦊 MetaMask</button>
+<button class="binance" onclick="openBinance()">💰 Binance</button>
+
+<div id="playlist" style="display:none"></div>
+
+<div class="note">
+⚠️ Video za file (simu/PC) hazidumu ukitoka.<br>
+✔️ Tumia Video Link (YouTube / Drive) zidumu.
+</div>
+
+</div>
+
+<input type="file" id="fileInput" accept="video/*">
+
+<script>
+const tv=document.getElementById("tv");
+const listBox=document.getElementById("playlist");
+const fileInput=document.getElementById("fileInput");
+const coinsEl=document.getElementById("coins");
+const cashEl=document.getElementById("cash");
+const nowEl=document.getElementById("now");
+const powerBtn=document.querySelector(".power");
+
+let coins=Number(localStorage.getItem("taminoCoins"))||0;
+coinsEl.textContent=coins;
+cashEl.textContent=coins*1000;
+
+let playlist=JSON.parse(localStorage.getItem("taminoPlaylist"))||[
+ "https://www.w3schools.com/html/mov_bbb.mp4"
+];
+
+let index=0;
+let tvOn=true;
+
+function savePlaylist(){
+ localStorage.setItem("taminoPlaylist",JSON.stringify(playlist));
+}
+
+function playVideo(i){
+ if(!playlist[i])return;
+ tv.src=playlist[i];
+ tv.load();
+ tv.play().catch(()=>{});
+ nowEl.textContent=i+1;
+}
+playVideo(index);
+
+tv.onended=()=>{
+ coins+=10;
+ localStorage.setItem("taminoCoins",coins);
+ coinsEl.textContent=coins;
+ cashEl.textContent=coins*1000;
+ index=(index+1)%playlist.length;
+ playVideo(index);
+};
+
+function addVideo(){
+ fileInput.click();
+}
+
+fileInput.onchange=()=>{
+ const file=fileInput.files[0];
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ playlist.push(url);
+ index=playlist.length-1;
+ playVideo(index);
+ renderList();
+};
+
+function addLink(){
+ const link=prompt("Bandika link ya video (YouTube/Drive)");
+ if(link){
+  playlist.push(link);
+  savePlaylist();
+  index=playlist.length-1;
+  playVideo(index);
+  renderList();
+ }
+}
+
+function renderList(){
+ listBox.innerHTML="";
+ playlist.forEach((v,i)=>{
+  listBox.innerHTML+=`
+  <div class="item">
+   🎬 Video ${i+1}
+   <button class="delete" onclick="deleteVideo(${i})">🗑️</button>
+  </div>`;
+ });
+}
+
+function deleteVideo(i){
+ if(confirm("Futa video hii?")){
+  playlist.splice(i,1);
+  savePlaylist();
+  index=0;
+  playVideo(index);
+  renderList();
+ }
+}
+
+function toggleList(){
+ listBox.style.display=listBox.style.display==="none"?"block":"none";
+ renderList();
+}
+
+function toggleTV(){
+ if(tvOn){
+  tv.pause();
+  powerBtn.classList.add("off");
+ }else{
+  tv.play();
+  powerBtn.classList.remove("off");
+ }
+ tvOn=!tvOn;
+}
+
+function shareTV(){
+ const link=location.href;
+ if(navigator.share){
+  navigator.share({
+   title:"📺 TV Tamino",
+   text:"Angalia TV Tamino Matangazo",
+   url:link
+  });
+ }else{
+  alert("Nakili link:\n"+link);
+ }
+}
+
+function uploadYouTube(){
+ window.open("https://www.youtube.com/upload","_blank");
+}
+
+function openMetaMask(){
+ window.location.href="https://metamask.app.link/";
+}
+function openBinance(){
+ window.location.href="https://www.binance.com/";
+}
+</script>
+
+</body>
+</html>
